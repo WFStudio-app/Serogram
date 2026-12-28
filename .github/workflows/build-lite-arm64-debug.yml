@@ -74,7 +74,10 @@ jobs:
           unzip -q /tmp/cmdtools.zip -d /tmp/cmdtools
           mkdir -p "$ANDROID_HOME/cmdline-tools"
           mv /tmp/cmdtools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses > /dev/null
+          # Принятие лицензий: `yes | sdkmanager` даёт SIGPIPE/exit 1 при закрытии stdout,
+          # поэтому вывод перенаправляем в файл и не замыкаем конвейер на head/devnull.
+          yes > /tmp/yes.txt
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses < /tmp/yes.txt > /tmp/licenses.log || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" \
             "platform-tools" \
             "platforms;android-37" \
